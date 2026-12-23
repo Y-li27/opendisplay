@@ -45,15 +45,15 @@ struct PerfOverlay: View {
                         .font(.system(size: 8, weight: .semibold, design: .monospaced))
                         .foregroundStyle(.white.opacity(0.6))
                 }
-                metric("hitches", "\(stats.hitches)")
+                metric("引っかかり", "\(stats.hitches)")
 
                 if stats.e2eP50 > 0 {
-                    metric("latency", String(format: "%.0f ms", stats.e2eP50))
+                    metric("遅延", String(format: "%.0f ms", stats.e2eP50))
                     metric("p95", String(format: "%.0f ms", stats.e2eP95))
-                    metric("encode", String(format: "%.0f ms", stats.encodeP50))
+                    metric("エンコード", String(format: "%.0f ms", stats.encodeP50))
                 }
                 if stats.decodeP50 > 0 {
-                    metric("decode", String(format: "%.1f ms", stats.decodeP50))
+                    metric("デコード", String(format: "%.1f ms", stats.decodeP50))
                 }
                 if stats.photonP50 > 0 {
                     // True capture→glass latency (Metal presented handler) —
@@ -67,21 +67,21 @@ struct PerfOverlay: View {
                 }
                 metric("rtt", String(format: "%.0f ms", stats.rttMs))
                 if stats.capFps > 0 {
-                    metric("Mac cap", "\(stats.capFps)")
+                    metric("Mac 上限", "\(stats.capFps)")
                 }
                 metric("Mbit/s", String(format: "%.1f", stats.mbps))
-                metric("stalls", "\(stats.stalls)")
+                metric("停止", "\(stats.stalls)")
                 metric("cursor/s", "\(stats.cursorPerSec)")
                 if stats.cursorLost > 0 {
-                    metric("cursor lost", "\(stats.cursorLost)")
+                    metric("カーソル消失", "\(stats.cursorLost)")
                 }
                 metric("enc↓", "\(stats.macEncDrops)")
                 metric("net↓", "\(stats.macNetDrops)")
                 if stats.macPending > 0 {
-                    metric("queue", "\(stats.macPending)")
+                    metric("キュー", "\(stats.macPending)")
                 }
                 if stats.decodeFlushes > 0 {
-                    metric("flushes", "\(stats.decodeFlushes)")
+                    metric("フラッシュ", "\(stats.decodeFlushes)")
                 }
                 metric("res", "\(Int(videoSize.width))×\(Int(videoSize.height))")
             }
@@ -106,10 +106,10 @@ struct PerfOverlay: View {
 
     @ViewBuilder
     private var graphs: some View {
-        graph("latency ms (cap→display)",
+        graph("遅延 ms（キャプチャ→表示）",
               BarGraph(samples: stats.e2eSamples, ceiling: 80,
                        good: 25, warn: 40, reference: nil))
-        graph("frame interval ms (line = 60 fps)",
+        graph("フレーム間隔 ms（線 = 60 fps）",
               BarGraph(samples: stats.samples, ceiling: 60,
                        good: 25, warn: 50, reference: 16.7))
     }

@@ -419,7 +419,7 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
         // launch — the permission panel's Grant button triggers the system
         // dialog, so the request always has visible context.
         if !CGPreflightScreenCaptureAccess() {
-            await status("Screen Recording permission needed — see Permissions below")
+            await status("画面収録の許可が必要です — 下の許可設定をご確認ください")
             Log.info("Screen Recording permission missing — waiting for grant via the permission panel")
             while !CGPreflightScreenCaptureAccess() {
                 try await Task.sleep(for: .seconds(2))
@@ -437,7 +437,7 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
             let content = try await SCShareableContent.current
             guard let display = content.displays.first else {
                 throw NSError(domain: "MacSender", code: 1,
-                              userInfo: [NSLocalizedDescriptionKey: "no displays found"])
+                              userInfo: [NSLocalizedDescriptionKey: "ディスプレイが見つかりません"])
             }
             // SCDisplay.width/height are POINTS. Capturing at points on a
             // Retina panel discards half the raster before the encoder ever
@@ -455,8 +455,8 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
             queue.async { [weak self] in
                 guard let self else { return }
                 let text = self.awaitingWake
-                    ? "\(self.endpointName) is asleep — reconnects when it wakes…"
-                    : "Waiting for the device to connect…"
+                    ? "\(self.endpointName) はスリープ中です — 復帰すると再接続します…"
+                    : "デバイスの接続を待っています…"
                 Task { await self.status(text) }
             }
             let info = try await waitForHello()
@@ -475,7 +475,7 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
             // streaming works without it, so don't interrupt with a prompt —
             // the permission panel's Grant button asks when the user is ready.
             if !AXIsProcessTrusted() {
-                await status("Extending — grant Accessibility for touch input")
+                await status("拡張中 — タッチ入力のためにアクセシビリティを許可してください")
                 // Event posting is trust-checked per-post, so it starts working
                 // the moment the user grants — poll just to log/report it.
                 while !AXIsProcessTrusted() {
@@ -662,7 +662,7 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
             guard !encoderUnavailableReported else { return }
             encoderUnavailableReported = true
             Log.info("video encoder unavailable after \(encoderRebuildAttempts) rebuilds; asking to reconnect")
-            Task { await status("Video encoder unavailable — reconnect") }
+            Task { await status("動画エンコーダーを利用できません — 再接続してください") }
             return
         } else {
             encoderRebuildAttempts += 1
@@ -706,7 +706,7 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
             pixelsWide: canvas.pixelsWide, pixelsHigh: canvas.pixelsHigh,
             scale: canvas.scale) else {
             throw NSError(domain: "MacSender", code: 7,
-                          userInfo: [NSLocalizedDescriptionKey: "the receiver reported an invalid display size"])
+                          userInfo: [NSLocalizedDescriptionKey: "受信側から無効なディスプレイサイズが報告されました"])
         }
         let requestedCanvas = canvasPlan.requested
         let bootstrapCanvas = canvasPlan.bootstrap
@@ -747,7 +747,7 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
         var vd: VirtualDisplay?
         var display: SCDisplay?
         var identityError = NSError(domain: "MacSender", code: 2,
-                                    userInfo: [NSLocalizedDescriptionKey: "CGVirtualDisplay creation failed"])
+                                    userInfo: [NSLocalizedDescriptionKey: "CGVirtualDisplay の作成に失敗しました"])
         // Only a created-but-never-surfaced display proves the identity is
         // poisoned. Creation refusing outright usually means a twin still
         // holds the serial (just-quit instance, parallel debug build) —
@@ -801,7 +801,7 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
                     break
                 }
                 Log.info("virtual display creation failed (identity +\(totalOffset), attempt \(attempt + 1)) — retrying")
-                await status("Preparing virtual display…")
+                await status("仮想ディスプレイを準備しています…")
             }
             guard let candidate = created else { continue }
             virtualDisplay = candidate
@@ -829,14 +829,14 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
                 sawPoisonedIdentity = true
                 if stopped { return }
                 Log.info("virtual display (identity +\(totalOffset)) never came online — trying a fresh identity")
-                await status("Display blocked by saved macOS state — trying a fresh identity…")
+                await status("macOS に保存された状態によりディスプレイがブロックされています — 新しい識別子で試しています…")
             }
         }
         guard let vd, let display else {
             if sawPoisonedIdentity {
                 throw NSError(domain: "MacSender", code: 5, userInfo: [
-                    NSLocalizedDescriptionKey: "saved display state in macOS is blocking "
-                        + "OpenDisplay's displays — log out and back in (or restart the Mac), then reconnect"])
+                    NSLocalizedDescriptionKey: "macOS に保存されたディスプレイ状態が "
+                        + "OpenDisplay のディスプレイをブロックしています — ログアウトして再度ログイン（または Mac を再起動）してから、再接続してください"])
             }
             throw identityError
         }
@@ -962,7 +962,7 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
                     let content = try await SCShareableContent.current
                     guard let display = content.displays.first else {
                         throw NSError(domain: "MacSender", code: 1,
-                                      userInfo: [NSLocalizedDescriptionKey: "no display found"])
+                                      userInfo: [NSLocalizedDescriptionKey: "ディスプレイが見つかりません"])
                     }
                     let displayMode = CGDisplayCopyDisplayMode(display.displayID)
                     try await startCapture(
@@ -984,7 +984,7 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
             } catch {
                 if error is CancellationError { return }
                 Log.info("reconfigure failed: \(error)")
-                await status("Stream reconfiguration failed: \(error.localizedDescription)")
+                await status("ストリームの再構成に失敗しました：\(error.localizedDescription)")
                 return
             }
             guard let pending = lastHello,
@@ -1291,12 +1291,12 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
         // must not burn fallback identities on it.
         if lastDisplayCount == 0 {
             throw NSError(domain: "MacSender", code: 4,
-                          userInfo: [NSLocalizedDescriptionKey: "macOS returned no capturable displays — "
-                              + "the screen may be locked; if this persists unlocked, re-grant "
-                              + "Screen Recording in System Settings and relaunch"])
+                          userInfo: [NSLocalizedDescriptionKey: "macOS からキャプチャ可能なディスプレイが返されませんでした — "
+                              + "画面がロックされている可能性があります。ロックを解除しても続く場合は、システム設定で "
+                              + "画面収録を再度許可して、アプリを再起動してください"])
         }
         throw NSError(domain: "MacSender", code: 3,
-                      userInfo: [NSLocalizedDescriptionKey: "virtual display never appeared in SCShareableContent"])
+                      userInfo: [NSLocalizedDescriptionKey: "仮想ディスプレイが SCShareableContent に表示されませんでした"])
     }
 
     private func startCapture(display: SCDisplay,
@@ -1422,8 +1422,8 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
             self.waitingForConsole = false
         }
         Log.info("capture started: \(pixelsWide)x\(pixelsHigh) display \(display.displayID) generation \(generation) mode \(mode.rawValue) localCursor=\(localCursor)")
-        let kind = lastHello?.kind ?? "device"
-        await status("\(mode == .extend ? "Extending to" : "Mirroring to") \(kind) (\(pixelsWide)×\(pixelsHigh))")
+        let kind = lastHello?.kind ?? "デバイス"
+        await status("\(mode == .extend ? "拡張中" : "ミラーリング中")：\(kind)（\(pixelsWide)×\(pixelsHigh)）")
     }
 
     /// What a start that was cancelled after its capture began takes down
@@ -1590,7 +1590,7 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
             Task { @MainActor in self.onCaptureStoppedByUser?() }
             return
         }
-        Task { await status("Capture stopped: \(error.localizedDescription)") }
+        Task { await status("キャプチャが停止しました：\(error.localizedDescription)") }
         // E.g. display sleep can tear the virtual display down underneath the
         // stream — rebuild instead of sitting dead until an app restart.
         guard !stopped, mode == .extend else { return }
@@ -1701,7 +1701,7 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
         }
         captureRecoveryFailures += 1
         guard captureRecoveryFailures < maxCaptureRecoveryFailures else {
-            Task { await status("Capture could not be restarted") }
+            Task { await status("キャプチャを再開できませんでした") }
             reportGone("capture recovery failed \(captureRecoveryFailures)x — ending session")
             return
         }
@@ -1812,7 +1812,7 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
         } else {
             stopUpgradeProbing()   // already off WiFi — nothing better to find
         }
-        Task { await self.status("Connected to \(self.endpointName)") }
+        Task { await self.status("接続済み：\(self.endpointName)") }
     }
 
     // MARK: - Cable upgrade (PROTOCOL.md 6.4)
@@ -2081,8 +2081,8 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
                 // Read the queue-confined flag here (handler runs on queue),
                 // not inside the detached status Task.
                 let text = self.awaitingWake
-                    ? "\(self.endpointName) is asleep — reconnects when it wakes…"
-                    : "Waiting for receiver at \(self.endpointName)…"
+                    ? "\(self.endpointName) はスリープ中です — 復帰すると再接続します…"
+                    : "\(self.endpointName) の受信側を待っています…"
                 Task { await self.status(text) }
                 self.scheduleReconnect()
             case .cancelled:
@@ -2144,14 +2144,14 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
                     let hint: String
                     switch error {
                     case Usbmux.Failure.noDevice:
-                        hint = "Waiting for a USB device — plug in the iPhone or iPad…"
+                        hint = "USB デバイスを待っています — iPhone または iPad を接続してください…"
                     case AOA.Failure.noDevice:
-                        hint = "Waiting for the Android device — plug it in…"
+                        hint = "Android デバイスを待っています — 接続してください…"
                     case AOA.Failure.notAccessory:
                         // A locked device refuses accessory mode until unlocked.
                         hint = self.awaitingWake
-                            ? "\(self.endpointName) is asleep — reconnects when it wakes…"
-                            : "Unlock the Android device to connect over USB…"
+                            ? "\(self.endpointName) はスリープ中です — 復帰すると再接続します…"
+                            : "USB で接続するには Android デバイスのロックを解除してください…"
                     case AOA.Failure.noApp:
                         // Every accessory dial opens the app on the device,
                         // so retrying a device that never answered would
@@ -2159,15 +2159,15 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
                         // already streamed (a dropped link) or waits for
                         // the device to wake (it answers once unlocked).
                         if self.awaitingWake {
-                            hint = "\(self.endpointName) is asleep — reconnects when it wakes…"
+                            hint = "\(self.endpointName) はスリープ中です — 復帰すると再接続します…"
                         } else if self.everConnected {
                             self.dialRefused()
-                            hint = "Device found — open the OpenDisplay app on it…"
+                            hint = "デバイスが見つかりました — デバイスで OpenDisplay アプリを開いてください…"
                         } else {
                             // Never answered: end like a receiver that quit, so
                             // auto-connect leaves the device alone until it is
                             // replugged or connected by hand.
-                            hint = "Install OpenDisplay on the Android device and allow it to use the USB accessory"
+                            hint = "Android デバイスに OpenDisplay をインストールし、USB アクセサリの使用を許可してください"
                             if !self.goneReported, !self.stopped {
                                 self.goneReported = true
                                 Log.info("OpenDisplay did not open on the Android device — ending session")
@@ -2177,11 +2177,11 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
                     case Usbmux.Failure.refused:
                         self.dialRefused()
                         hint = self.awaitingWake
-                            ? "\(self.endpointName) is asleep — reconnects when it wakes…"
-                            : "Device found — open the OpenDisplay app on it…"
+                            ? "\(self.endpointName) はスリープ中です — 復帰すると再接続します…"
+                            : "デバイスが見つかりました — デバイスで OpenDisplay アプリを開いてください…"
                     default:
                         Log.info("usb dial failed: \(error)")
-                        hint = "USB connection failed: \(error.localizedDescription)"
+                        hint = "USB 接続に失敗しました：\(error.localizedDescription)"
                     }
                     Task { await self.status(hint) }
                     self.scheduleReconnect()
@@ -2200,7 +2200,7 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
                 }
             } else {
                 disconnectedSince = Date()
-                Task { await status("Connection lost — retrying for \(Int(disconnectGraceSeconds))s…") }
+                Task { await status("接続が切れました — \(Int(disconnectGraceSeconds)) 秒間再試行します…") }
             }
         }
         connectionReady = false
@@ -2264,7 +2264,7 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
                     Log.info("watchdog: nothing from the phone for >5s — reconnecting")
                     // Can't tell a backgrounded receiver from a brief stall here
                     // (both go silent while redials still succeed) — hedge.
-                    Task { await self.status("\(self.endpointName) is silent — keeping the display (app in background or brief stall)") }
+                    Task { await self.status("\(self.endpointName) から応答がありません — ディスプレイを維持しています（アプリがバックグラウンドにあるか、一時的に応答が遅れています）") }
                     self.scheduleReconnect()
                 }
             }
@@ -3137,8 +3137,8 @@ final class MacSender: NSObject, SCStreamOutput, SCStreamDelegate {
             "target": isMac ? "mac" : "ios",
             "store": isMac ? "https://opendisplay.app" : AppStore.updateURL.absoluteString,
             "message": isMac
-                ? "The OpenDisplay Receiver app on that Mac is too old for this Mac. Use Check for Updates… there to reconnect."
-                : "This \(kind) app is too old for this Mac. Update OpenDisplay from the App Store to reconnect.",
+                ? "その Mac の OpenDisplay Receiver アプリは、この Mac に対して古すぎます。そちらで「アップデートを確認…」を実行して再接続してください。"
+                : "この \(kind) アプリは、この Mac に対して古すぎます。App Store から OpenDisplay をアップデートして再接続してください。",
         ]
         if let data = try? JSONSerialization.data(withJSONObject: dict),
            let json = String(data: data, encoding: .utf8) {

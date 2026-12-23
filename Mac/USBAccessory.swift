@@ -65,12 +65,12 @@ enum AOA {
 
         var errorDescription: String? {
             switch self {
-            case .noDevice: return "Android device not attached"
-            case .notSupported: return "device does not support USB accessory mode"
-            case .notAccessory: return "device did not switch to accessory mode"
-            case .noApp: return "OpenDisplay did not open on the device"
-            case .noInterface: return "accessory exposes no bulk endpoints"
-            case .busy: return "another app (usually adb) is using the device; `adb kill-server` frees it"
+            case .noDevice: return "Android デバイスが接続されていません"
+            case .notSupported: return "デバイスが USB アクセサリモードに対応していません"
+            case .notAccessory: return "デバイスがアクセサリモードに切り替わりませんでした"
+            case .noApp: return "デバイスで OpenDisplay が開きませんでした"
+            case .noInterface: return "アクセサリにバルクエンドポイントがありません"
+            case .busy: return "別のアプリ（通常は adb）がデバイスを使用中です。`adb kill-server` で解放できます"
             }
         }
     }

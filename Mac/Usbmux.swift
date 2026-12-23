@@ -37,10 +37,10 @@ enum Usbmux {
 
         var errorDescription: String? {
             switch self {
-            case .noDevice: return "no USB device attached"
-            case .refused: return "the device is not listening on the port"
-            case .result(let code): return "usbmuxd result \(code)"
-            case .protocolError(let detail): return "usbmuxd protocol error: \(detail)"
+            case .noDevice: return "USB デバイスが接続されていません"
+            case .refused: return "デバイスがポートで待ち受けていません"
+            case .result(let code): return "usbmuxd の結果 \(code)"
+            case .protocolError(let detail): return "usbmuxd プロトコルエラー: \(detail)"
             }
         }
     }

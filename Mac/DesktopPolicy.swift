@@ -23,10 +23,10 @@ enum DisplaySize: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .largerText: return "Larger Text"
-        case .default: return "Default"
-        case .moreSpace: return "More Space"
-        case .native: return "Native (1x)"
+        case .largerText: return "文字を大きく"
+        case .default: return "デフォルト"
+        case .moreSpace: return "スペースを拡大"
+        case .native: return "ネイティブ (1x)"
         }
     }
 }
@@ -64,7 +64,7 @@ struct DisplaySizeOutcome: Equatable {
 
     /// "Looks like 2560 × 1440", the way macOS labels its display sizes.
     var caption: String {
-        "Looks like \(desktop.pointsWide) × \(desktop.pointsHigh)"
+        "\(desktop.pointsWide) × \(desktop.pointsHigh) 相当"
     }
 }
 

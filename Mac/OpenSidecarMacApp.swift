@@ -10,9 +10,9 @@ enum AppPresentation: String, CaseIterable {
 
     var label: String {
         switch self {
-        case .menuBar: return "Menu bar"
+        case .menuBar: return "メニューバー"
         case .dock: return "Dock"
-        case .background: return "Background only"
+        case .background: return "バックグラウンドのみ"
         }
     }
 }
@@ -121,7 +121,7 @@ final class DeviceSession: ObservableObject, Identifiable {
     let name: String
     let sender: MacSender
 
-    @Published var status = "Starting…"
+    @Published var status = "起動中…"
     @Published var framesSent = 0
     // The sender's start() threw: the pipeline is freed, only this row's
     // error text remains. A failed session must never swallow a fresh
@@ -154,7 +154,7 @@ final class DeviceSession: ObservableObject, Identifiable {
     // rather than WiFi — reported by the sender once connected.
     @Published var wired = false
 
-    var transportLabel: String { onUSB ? "USB" : wired ? "Cable" : "WiFi" }
+    var transportLabel: String { onUSB ? "USB" : wired ? "ケーブル" : "WiFi" }
 
     // The Display size control (extend only): the choice for this device
     // and what each choice gives on it, from the latest hello.
@@ -651,10 +651,10 @@ final class SenderController: ObservableObject {
             if let device = usbDevices.first(where: { $0.udid == udid }), let name = device.name {
                 return name
             }
-            if udid == nil { return "Manual (\(host):\(port))" }
-            return udid.flatMap(AOA.serial(fromUDID:)) == nil ? "iPhone / iPad" : "Android device"
+            if udid == nil { return "手動 (\(host):\(port))" }
+            return udid.flatMap(AOA.serial(fromUDID:)) == nil ? "iPhone / iPad" : "Androidデバイス"
         case .wifi(let result):
-            return serviceName(of: result) ?? "WiFi device"
+            return serviceName(of: result) ?? "WiFiデバイス"
         }
     }
 
@@ -833,7 +833,7 @@ final class SenderController: ObservableObject {
                 // stopped by the user while waiting — nothing to report
             } catch {
                 Log.info("sender failed to start: \(error)")
-                session.status = "Failed: \(error.localizedDescription)"
+                session.status = "失敗: \(error.localizedDescription)"
                 // Free the half-built pipeline: a leaked virtual display
                 // would keep holding this device's serial, and a parked
                 // live-looking session would swallow every future connect.
@@ -1039,13 +1039,13 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("OpenDisplay")
                         .font(.title3.bold())
-                    Text("Your iPads, iPhones and Macs as extra displays")
+                    Text("iPad、iPhone、Macを追加ディスプレイとして使えます")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
                 if controller.running {
-                    Button("Disconnect All") { controller.disconnectAll() }
+                    Button("すべて切断") { controller.disconnectAll() }
                         .controlSize(.large)
                 }
             }
@@ -1055,9 +1055,9 @@ struct ContentView: View {
 
             // Settings
             Form {
-                Section("Devices") {
+                Section("デバイス") {
                     if controller.deviceEntries.isEmpty {
-                        Text("No devices found — plug one in via USB, or open the OpenDisplay app on a device on this WiFi network.")
+                        Text("デバイスが見つかりません — USBで接続するか、このWiFiネットワーク上のデバイスでOpenDisplayアプリを開いてください。")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -1081,7 +1081,7 @@ struct ContentView: View {
                                 }
                                 Spacer()
                                 if let target = entry.preferredTarget {
-                                    Button("Connect") {
+                                    Button("接続") {
                                         controller.connect(to: target, userInitiated: true)
                                     }
                                     .controlSize(.small)
@@ -1091,15 +1091,15 @@ struct ContentView: View {
                     }
                 }
 
-                Picker("Mode", selection: $controller.mode) {
-                    Text("Extend").tag(CaptureMode.extend)
-                    Text("Mirror").tag(CaptureMode.mirror)
+                Picker("モード", selection: $controller.mode) {
+                    Text("拡張").tag(CaptureMode.extend)
+                    Text("ミラーリング").tag(CaptureMode.mirror)
                 }
                 .pickerStyle(.segmented)
                 .onChange(of: controller.mode) { controller.restartAll() }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Picker("Quality", selection: $controller.quality) {
+                    Picker("画質", selection: $controller.quality) {
                         ForEach(StreamQuality.allCases, id: \.self) { q in
                             Text(q.label).tag(q)
                         }
@@ -1111,40 +1111,40 @@ struct ContentView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Picker("Show app in", selection: $controller.presentation) {
+                    Picker("アプリの表示場所", selection: $controller.presentation) {
                         ForEach(AppPresentation.allCases, id: \.self) { p in
                             Text(p.label).tag(p)
                         }
                     }
                     if controller.presentation == .background {
-                        Text("No menu bar or Dock icon — streaming keeps running. Open the OpenDisplay app again (Spotlight/Finder) to show this window.")
+                        Text("メニューバーにもDockにもアイコンは表示されませんが、ストリーミングは続行されます。このウィンドウを表示するには、OpenDisplayアプリをもう一度開いてください（Spotlight/Finder）。")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
 
-                LabeledContent("Display layout") {
-                    Button("Arrange Displays…") {
+                LabeledContent("ディスプレイ配置") {
+                    Button("ディスプレイを配置…") {
                         if let url = URL(string: "x-apple.systempreferences:com.apple.Displays-Settings.extension") {
                             NSWorkspace.shared.open(url)
                         }
                     }
                     .controlSize(.small)
                 }
-                .help("Opens System Settings → Displays, where you can position the extended displays relative to your Mac screen (Arrange…). Each device shows up as its own display, named after the device.")
+                .help("「システム設定」→「ディスプレイ」を開きます。そこで、拡張ディスプレイをMac画面に対して配置できます（配置…）。各デバイスは、デバイス名の付いた個別のディスプレイとして表示されます。")
 
-                Section("Permissions") {
+                Section("権限") {
                     permissionRow(
-                        "Screen Recording",
+                        "画面収録",
                         granted: permissions.screenRecording,
-                        help: "Required to capture the display.",
+                        help: "ディスプレイをキャプチャするために必要です。",
                         anchor: "Privacy_ScreenCapture",
                         request: { permissions.requestScreenRecording() }
                     )
                     permissionRow(
-                        "Accessibility",
+                        "アクセシビリティ",
                         granted: permissions.accessibility,
-                        help: "Required for touch input from the device, and to share this Mac's mouse and keyboard with a receiving Mac.",
+                        help: "デバイスからのタッチ入力と、このMacのマウスとキーボードを受信側のMacと共有するために必要です。",
                         anchor: "Privacy_Accessibility",
                         request: { permissions.requestAccessibility() }
                     )
@@ -1152,12 +1152,12 @@ struct ContentView: View {
                     // infer from discovery: a blocked browse is a definite no,
                     // an empty one may just mean no receiver is open.
                     permissionRow(
-                        "Local Network",
+                        "ローカルネットワーク",
                         granted: !controller.discovered.isEmpty,
                         uncertain: controller.discovered.isEmpty && !controller.localNetworkDenied,
                         help: controller.localNetworkDenied
-                            ? "Off for OpenDisplay on this Mac, so WiFi mode finds no devices. Allow OpenDisplay under Privacy & Security → Local Network."
-                            : "Required for WiFi mode. If no device appears in the Devices list, allow OpenDisplay under Privacy & Security → Local Network on this Mac AND on the device — and keep the OpenDisplay app open there.",
+                            ? "このMacではOpenDisplayに対してオフになっているため、WiFiモードでデバイスが見つかりません。「プライバシーとセキュリティ」→「ローカルネットワーク」でOpenDisplayを許可してください。"
+                            : "WiFiモードに必要です。「デバイス」リストにデバイスが表示されない場合は、このMacとデバイスの両方で「プライバシーとセキュリティ」→「ローカルネットワーク」のOpenDisplayを許可し、デバイス側でOpenDisplayアプリを開いたままにしてください。",
                         anchor: "Privacy_LocalNetwork"
                     )
                 }
@@ -1175,21 +1175,21 @@ struct ContentView: View {
                     .fill(controller.running ? .green : .secondary.opacity(0.5))
                     .frame(width: 9, height: 9)
                 Text(controller.running
-                     ? "\(controller.sessions.count) device\(controller.sessions.count == 1 ? "" : "s") connected"
-                     : "Idle")
+                     ? "\(controller.sessions.count)台のデバイスが接続済み\(controller.sessions.count == 1 ? "" : "")"
+                     : "待機中")
                     .font(.callout)
                     .lineLimit(1)
                 Spacer()
                 // Support affordance: bug reports are much easier to act on
                 // with the log attached, and users shouldn't have to be told a
                 // filesystem path to find it.
-                Button("Logs") { Log.revealInFinder() }
+                Button("ログ") { Log.revealInFinder() }
                     .controlSize(.small)
-                    .help("Reveal the OpenDisplay log files in Finder")
+                    .help("OpenDisplayのログファイルをFinderに表示します")
                 if let updater {
                     CheckForUpdatesView(updater: updater)
                 }
-                Button("Quit") { NSApp.terminate(nil) }
+                Button("終了") { NSApp.terminate(nil) }
                     .controlSize(.small)
             }
             .padding(.horizontal, 16)
@@ -1217,11 +1217,11 @@ struct ContentView: View {
             Spacer()
             if uncertain || !granted {
                 if let request {
-                    Button("Grant…") { request() }
+                    Button("許可…") { request() }
                         .controlSize(.small)
-                        .help("Ask macOS for this permission. If the system dialog was already dismissed once, this registers the app under \(title) in System Settings — flip the toggle there.")
+                        .help("macOSにこの権限を要求します。システムダイアログを一度閉じている場合は、このアプリが「システム設定」の「\(title)」に登録されますので、そこのトグルをオンにしてください。")
                 }
-                Button("Open Settings") {
+                Button("設定を開く") {
                     PermissionMonitor.openPrivacyPane(anchor)
                 }
                 .controlSize(.small)
@@ -1240,11 +1240,11 @@ struct SessionRow: View {
     @State private var choosingDisplaySize = false
 
     private var statusColor: Color {
-        if session.status.hasPrefix("Extending") || session.status.hasPrefix("Mirroring")
-            || session.status.hasPrefix("Connected") {
+        if session.status.hasPrefix("拡張中") || session.status.hasPrefix("ミラーリング中")
+            || session.status.hasPrefix("接続済み") {
             return .green
         }
-        if session.status.hasPrefix("Failed") || session.status.contains("stopped") {
+        if session.status.hasPrefix("失敗") || session.status.contains("停止") {
             return .red
         }
         return .orange
@@ -1266,9 +1266,9 @@ struct SessionRow: View {
             // A live session recovers on its own (liveness watchdog, redial,
             // transport failover), so only a failed start gets a button.
             if session.failed {
-                Button("Retry") { controller.retry(session) }
+                Button("再試行") { controller.retry(session) }
                     .controlSize(.small)
-                    .help("Start this connection over")
+                    .help("この接続を最初からやり直します")
             }
             if session.powerActions.contains(.shutdown) {
                 Button {
@@ -1277,11 +1277,11 @@ struct SessionRow: View {
                     Image(systemName: "power")
                 }
                 .controlSize(.small)
-                .help("Shut down \(title)")
-                .confirmationDialog("Shut down \(title) now?", isPresented: $confirmingShutdown) {
-                    Button("Shut Down", role: .destructive) { session.sender.requestPower(.shutdown) }
+                .help("\(title)をシャットダウン")
+                .confirmationDialog("\(title)を今すぐシャットダウンしますか？", isPresented: $confirmingShutdown) {
+                    Button("シャットダウン", role: .destructive) { session.sender.requestPower(.shutdown) }
                 } message: {
-                    Text("Apps on it with unsaved changes can still stop the shutdown.")
+                    Text("未保存の変更があるアプリがシャットダウンを止める場合があります。")
                 }
             }
             if !session.displaySizeOutcomes.isEmpty {
@@ -1291,12 +1291,12 @@ struct SessionRow: View {
                     Image(systemName: "arrow.up.left.and.arrow.down.right")
                 }
                 .controlSize(.small)
-                .help("Display size of \(title)")
+                .help("\(title)のディスプレイサイズ")
                 .popover(isPresented: $choosingDisplaySize, arrowEdge: .bottom) {
                     DisplaySizePicker(session: session)
                 }
             }
-            Button("Disconnect") { controller.disconnect(session) }
+            Button("切断") { controller.disconnect(session) }
                 .controlSize(.small)
         }
     }
@@ -1310,8 +1310,8 @@ struct DisplaySizePicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Display size").font(.headline)
-            Picker("Display size", selection: Binding(
+            Text("ディスプレイサイズ").font(.headline)
+            Picker("ディスプレイサイズ", selection: Binding(
                 get: { session.displaySize },
                 set: { session.setDisplaySize($0) })) {
                 ForEach(session.displaySizeOutcomes, id: \.choice) { outcome in
@@ -1336,7 +1336,7 @@ struct DisplaySizePicker: View {
     private func caption(for outcome: DisplaySizeOutcome) -> String {
         let sameAsDefault = outcome.choice != .default
             && outcome.desktop == session.displaySizeOutcomes.first(where: { $0.choice == .default })?.desktop
-        return outcome.caption + (sameAsDefault ? " (same as Default)" : "")
+        return outcome.caption + (sameAsDefault ? " （デフォルトと同じ）" : "")
     }
 }
 

@@ -24,7 +24,7 @@ struct PhoneInfo: Decodable {
     let panel: PanelInfo? // the receiver's panel facts (PROTOCOL.md 6.7);
                           // absent on older receivers → legacy facts
 
-    var kind: String { device ?? "device" }
+    var kind: String { device ?? "デバイス" }
     var protocolVersion: Int { pv ?? WireProtocol.assumedWhenAbsent }
 
     /// What the sender knows about the receiver's panel, in its current

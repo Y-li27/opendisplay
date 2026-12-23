@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Japanese localization. %1$s is the device kind (スマートフォン / タブレット). -->
+    <string name="title">OpenDisplay</string>
+    <string name="status_ready">接続できます</string>
+    <string name="status_waiting_picture">接続済み、映像を待っています…</string>
+    <string name="update_sender">接続先の Mac の OpenDisplay が古すぎます。Mac 側で更新してから再接続してください。</string>
+
+    <string name="hint_open_mac">コンピュータで OpenDisplay を開いてください</string>
+    <string name="hint_pick_wifi">コンピュータの OpenDisplay で、Wi-Fi の一覧からこの%1$sを選んでください</string>
+    <string name="hint_keep_open">このアプリを開いたままにしてください。ストリーミングは自動で始まります。</string>
+    <string name="settings_and_help">設定とヘルプ</string>
+    <string name="shake_tip">ヒント：%1$sを振ると、いつでも設定を開けます</string>
+
+    <string name="onboarding_title">あと1つのアプリが必要です</string>
+    <string name="onboarding_body">OpenDisplay は、この%1$sを Mac の2台目の画面にします。同じ Wi-Fi ネットワーク上の Mac で、OpenDisplay の Mac アプリが動いている必要があります。</string>
+    <string name="onboarding_step1">Mac に OpenDisplay の Mac アプリをインストールしてください</string>
+    <string name="onboarding_step2">Mac と同じ Wi-Fi に接続してください</string>
+    <string name="onboarding_footer">このリンクは、設定からいつでも開けます。%1$sを振ると設定が開きます。</string>
+    <string name="get_mac_app">Mac アプリを入手</string>
+    <string name="welcome">ようこそ</string>
+    <string name="close">閉じる</string>
+    <string name="done">完了</string>
+    <string name="share">共有</string>
+
+    <string name="section_status">ステータス</string>
+    <string name="row_listening">待ち受け</string>
+    <string name="row_listening_value">ポート 9000</string>
+    <string name="row_connection">接続</string>
+    <string name="row_connected">接続済み</string>
+    <string name="row_waiting">コンピュータを待っています</string>
+    <string name="row_stream">ストリーム</string>
+    <string name="section_name">名前</string>
+    <string name="name_footer">コンピュータの OpenDisplay の Wi-Fi 一覧に表示されます。</string>
+    <string name="section_analytics">分析</string>
+    <string name="performance_overlay">パフォーマンスオーバーレイ</string>
+    <string name="analytics_footer">ストリーミング中、画面下部に FPS、ビットレート、デコード時間、遅延を表示します。</string>
+    <string name="section_diagnostics">診断</string>
+    <string name="connection_log">接続ログ</string>
+    <string name="log_empty">まだ何も記録されていません。</string>
+    <string name="diagnostics_footer">接続の際にこの%1$sが見た記録です。セッション、再起動、デコーダーの問題など。画面の内容は含まれず、共有しない限り%1$sの外には出ません。接続できないときは、GitHub の issue に添付してください。</string>
+    <string name="section_how">接続のしかた</string>
+    <string name="how_wifi">Wi-Fi：両方のデバイスを同じネットワークに接続して、コンピュータの OpenDisplay でこの%1$sを選んでください。</string>
+    <string name="how_rotate">%1$sを回転させると、縦向きの2台目のモニターになります。</string>
+    <string name="how_touch">タッチ：タップでクリック、ドラッグでドラッグ、2本指パンでスクロール。</string>
+    <string name="how_pen">ペン：筆圧と傾きで描けます。ペンが触れている間、指の入力は無視されます。</string>
+    <string name="mac_app_footer">OpenDisplay には、同じ Wi-Fi ネットワーク上の Mac で Mac アプリが動いている必要があります。まだの場合は、ここからダウンロードしてください。</string>
+    <string name="section_about">情報</string>
+    <string name="row_version">バージョン</string>
+    <string name="link_website">OpenDisplay.app</string>
+    <string name="link_github">GitHub: peetzweg/opendisplay</string>
+    <string name="link_kofi">Ko-fi で OpenDisplay を支援</string>
+
+    <!-- Added for localization: device kind words injected as %1$s, and the share subject. -->
+    <string name="kind_phone">スマートフォン</string>
+    <string name="kind_tablet">タブレット</string>
+    <string name="share_log_subject">OpenDisplay 接続ログ</string>
+</resources>

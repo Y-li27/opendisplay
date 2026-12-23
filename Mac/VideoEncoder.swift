@@ -99,9 +99,9 @@ final class VideoEncoder {
         var errorDescription: String? {
             switch self {
             case .sessionCreationFailed(let status):
-                return "This Mac's video encoder could not be started (VideoToolbox error \(status))"
+                return "この Mac のビデオエンコーダを開始できませんでした（VideoToolbox エラー \(status)）"
             case .prepareFailed(let status):
-                return "HEVC encoder could not prepare (status \(status))"
+                return "HEVC エンコーダの準備に失敗しました（ステータス \(status)）"
             }
         }
     }

@@ -25,17 +25,17 @@ enum StreamQuality: String, CaseIterable {
 
     var label: String {
         switch self {
-        case .best: return "Best"
-        case .balanced: return "Balanced"
-        case .fast: return "Fast"
+        case .best: return "最高画質"
+        case .balanced: return "バランス"
+        case .fast: return "高速"
         }
     }
 
     var explanation: String {
         switch self {
-        case .best: return "Highest safe detail for this sender and display."
-        case .balanced: return "Lower capture resolution for less latency and bandwidth."
-        case .fast: return "Lowest latency and bandwidth, with a softer image. Good for WiFi."
+        case .best: return "この送信側とディスプレイで安全に表示できる最高の精細さです。"
+        case .balanced: return "キャプチャ解像度を下げ、遅延と帯域幅を抑えます。"
+        case .fast: return "遅延と帯域幅が最も小さく、画像はやや柔らかくなります。WiFiに適しています。"
         }
     }
 }
@@ -73,11 +73,11 @@ struct VideoStreamConfiguration: Equatable {
         var errorDescription: String? {
             switch self {
             case .invalidSource:
-                return "The display reported an invalid video size."
+                return "ディスプレイから無効な映像サイズが報告されました。"
             case .noCompatibleCodec:
-                return "The receiver does not support the selected video codec."
+                return "受信側は選択されたビデオコーデックに対応していません。"
             case .noCompatibleConfiguration:
-                return "The receiver did not advertise a usable video configuration."
+                return "受信側から使用できる映像設定が通知されませんでした。"
             }
         }
     }

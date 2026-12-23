@@ -50,4 +50,8 @@
     <string name="link_website">OpenDisplay.app</string>
     <string name="link_github">GitHub: peetzweg/opendisplay</string>
     <string name="link_kofi">Support OpenDisplay on Ko-fi</string>
+    <!-- Added for localization: device kind words injected as %1$s, and the share subject. -->
+    <string name="kind_phone">phone</string>
+    <string name="kind_tablet">tablet</string>
+    <string name="share_log_subject">OpenDisplay connection log</string>
 </resources>

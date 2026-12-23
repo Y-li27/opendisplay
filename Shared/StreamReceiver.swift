@@ -66,7 +66,7 @@ enum PeerUpdateSignal: Equatable {
 
 final class StreamReceiver: ObservableObject {
 
-    @Published var status = "Starting…"
+    @Published var status = "起動中…"
     @Published var fps = 0
     @Published var connected = false
     @Published var videoSize = CGSize.zero   // for touch coordinate mapping
@@ -412,7 +412,7 @@ final class StreamReceiver: ObservableObject {
             self.pendingConnections.forEach { $0.cancel() }
             self.pendingConnections.removeAll()
         }
-        closeSession(announcing: WireMessage.closing, status: "Stopped",
+        closeSession(announcing: WireMessage.closing, status: "停止しました",
                      completion: completion)
     }
 
@@ -458,7 +458,7 @@ final class StreamReceiver: ObservableObject {
     /// everything when the scene becomes active again.
     func enterSleep(completion: (() -> Void)? = nil) {
         closeSession(announcing: WireMessage.sleeping,
-                     status: "Asleep — resumes on wake", completion: completion)
+                     status: "スリープ中 — 復帰時に再開します", completion: completion)
     }
 
     /// The app is being terminated (user swiped it away). Same close, but
@@ -466,7 +466,7 @@ final class StreamReceiver: ObservableObject {
     /// ends the session without waiting around for a wake.
     func shutDown(completion: (() -> Void)? = nil) {
         closeSession(announcing: WireMessage.closing,
-                     status: "Closed", completion: completion)
+                     status: "終了しました", completion: completion)
     }
 
     private func closeSession(announcing type: String, status: String,
@@ -627,7 +627,7 @@ final class StreamReceiver: ObservableObject {
             params.serviceClass = .interactiveVideo
             listener = try NWListener(using: params, on: NWEndpoint.Port(rawValue: port)!)
         } catch {
-            setStatus("Listener failed: \(error.localizedDescription)")
+            setStatus("リスナーエラー: \(error.localizedDescription)")
             return
         }
         // Advertise on the local network so the Mac can discover us for WiFi
@@ -693,11 +693,11 @@ final class StreamReceiver: ObservableObject {
             switch state {
             case .ready:
                 self.listenerHealthy = true
-                self.setStatus("Ready to connect")
+                self.setStatus("接続待ち")
             case .failed(let error):
                 Log.info("listener failed: \(error) — restarting in 1s")
                 self.listenerHealthy = false
-                self.setStatus("Listener failed — restarting…")
+                self.setStatus("リスナーエラー — 再起動中…")
                 self.queue.asyncAfter(deadline: .now() + 1) { self.restartListener() }
             case .cancelled:
                 self.listenerHealthy = false
@@ -880,7 +880,7 @@ final class StreamReceiver: ObservableObject {
                 self.macProtocolVersion = macPV
             }
             if macPV < WireProtocol.minSupportedPeer {
-                let msg = "OpenDisplay on the connecting computer is too old for this \(deviceKind) app. Update it there to reconnect."
+                let msg = "接続中のコンピュータの OpenDisplay は、この \(deviceKind) アプリには古すぎます。そちらで更新してから再接続してください。"
                 DispatchQueue.main.async { self.peerSignal = .updateMac(message: msg) }
             }
         case WireMessage.streamConfig:
@@ -915,7 +915,7 @@ final class StreamReceiver: ObservableObject {
         case WireMessage.updateRequired:
             // The Mac refuses this pairing until we update from the App Store.
             let message = obj["message"] as? String
-                ?? "Update OpenDisplay from the App Store to keep using your second display."
+                ?? "セカンドディスプレイを使い続けるには、App Store から OpenDisplay を更新してください。"
             let store = (obj["store"] as? String).flatMap { URL(string: $0) } ?? AppStore.updateURL
             DispatchQueue.main.async { self.peerSignal = .updateReceiver(message: message, storeURL: store) }
         case WireMessage.portalLeave, WireMessage.portalMove, WireMessage.portalButton,
@@ -1340,7 +1340,7 @@ final class StreamReceiver: ObservableObject {
                     DispatchQueue.main.async {
                         self.videoSize = CGSize(width: Int(dims.width), height: Int(dims.height))
                     }
-                    setStatus("Receiving \(dims.width)×\(dims.height)")
+                    setStatus("受信中 \(dims.width)×\(dims.height)")
                 } else {
                     Log.info("format description FAILED: \(status)")
                 }
@@ -1376,7 +1376,7 @@ final class StreamReceiver: ObservableObject {
             DispatchQueue.main.async {
                 self.videoSize = CGSize(width: Int(dims.width), height: Int(dims.height))
             }
-            setStatus("Receiving \(dims.width)×\(dims.height)")
+            setStatus("受信中 \(dims.width)×\(dims.height)")
         }
     }
 
@@ -1655,9 +1655,9 @@ final class StreamReceiver: ObservableObject {
                 self.macProtocolVersion = WireProtocol.assumedWhenAbsent
             }
         }
-        if !value { setStatus("Ready to connect") }
+        if !value { setStatus("接続待ち") }
         else {
-            setStatus("Connected")
+            setStatus("接続済み")
             // Remember the first ever successful connection to a Mac so the
             // first-run onboarding hint never reappears (issue #49).
             if !UserDefaults.standard.bool(forKey: "hasConnectedBefore") {

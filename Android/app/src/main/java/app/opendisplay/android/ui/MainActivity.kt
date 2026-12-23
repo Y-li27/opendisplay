@@ -202,8 +202,12 @@ class MainActivity : AppCompatActivity(), ReceiverServer.Listener, VideoDecoder.
         refreshIdle()
     }
 
-    /** "phone" / "tablet" for UI text, like iOS's iPhone / iPad. */
-    private fun uiKind() = DeviceIdentity.deviceKind(this).removePrefix("Android ")
+    /** Localized device-kind word for UI text, like iOS's iPhone / iPad. */
+    private fun uiKind(): String =
+        getString(
+            if (resources.configuration.smallestScreenWidthDp >= 600) R.string.kind_tablet
+            else R.string.kind_phone
+        )
 
     private fun showSettings() {
         if (supportFragmentManager.findFragmentByTag(SETTINGS) != null) return
